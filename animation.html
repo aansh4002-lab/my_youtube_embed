@@ -1,0 +1,255 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Friction Concept — Accurate Short Recreation</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02121a;
+  --panel:#071018;
+  --accent:#00d27a;
+  --chalk:#f7f7f7;
+  --hint:#9ff7b2;
+  --gold:#ffd24d;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Montserrat,system-ui,Arial;background:linear-gradient(180deg,var(--bg), #06202a);display:flex;align-items:center;justify-content:center;padding:16px}
+.phone{ width:420px; max-width:94vw; aspect-ratio:9/19.2; border-radius:20px; padding:14px; background:linear-gradient(180deg,#072737,#0b2f3e); box-shadow:0 20px 50px rgba(0,0,0,.6); display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden}
+.topbar{height:44px;display:flex;align-items:center;gap:8px}
+.badge{background:rgba(255,255,255,0.06);padding:6px 10px;border-radius:8px;color:#fff;font-weight:700;font-size:14px}
+.screen{background:var(--panel);border-radius:12px;flex:1;padding:14px;position:relative;overflow:hidden;border:2px solid rgba(0,0,0,0.35)}
+.title{display:inline-block;background:var(--accent);color:#001b0f;padding:10px 14px;border-radius:12px;font-family:'Patrick Hand',cursive;font-size:20px;transform:translateY(-12px);opacity:0}
+.board{background:repeating-linear-gradient(transparent,transparent 28px, rgba(255,255,255,0.02) 29px);border-radius:8px;padding:12px;position:relative;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+.caption{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:8px;background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.55));color:#fff;font-weight:600;opacity:.95;font-size:14px;display:flex;gap:8px;align-items:center}
+.note{position:absolute;right:12px;bottom:12px;color:rgba(255,255,255,0.6);font-size:12px}
+
+/* handwriting reveal mask */
+.hand{ font-family:'Patrick Hand',cursive; color:var(--chalk)}
+
+/* SVG drawing size */
+.drawing{width:100%;max-width:360px;height:360px;display:block}
+
+/* stroke-draw animation helpers */
+.path {
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+  stroke-width:4;
+  stroke:var(--hint);
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke-dashoffset 600ms linear;
+}
+
+/* rope style thinner */
+.rope { stroke-width:5; stroke: #7fff7f; stroke-dasharray: 1000; stroke-dashoffset:1000;}
+
+/* text styles inside SVG */
+svg text { font-family: 'Patrick Hand', cursive; }
+
+/* small chalk handwriting */
+.hand-small { font-size:16px; fill:var(--chalk) }
+
+/* fade/slide utilities */
+.fade-in { animation:fadeIn 500ms ease forwards; opacity:0 }
+@keyframes fadeIn { to{opacity:1} }
+
+/* pop reveal */
+.reveal { animation: pop 700ms cubic-bezier(.2,.8,.2,1) forwards; transform-origin:center }
+@keyframes pop{ 0%{transform:scale(.7);opacity:0} 60%{transform:scale(1.08);opacity:1} 100%{transform:scale(1);opacity:1} }
+
+/* final answer badge */
+.answer-text { fill: #7fff7f; font-size:36px; text-anchor:middle; font-family:'Patrick Hand',cursive }
+
+/* small responsive tweak */
+@media (max-width:420px){ .drawing{height:300px} .title{font-size:18px} }
+</style>
+</head>
+<body>
+  <div class="phone" role="application" aria-label="Short video recreation">
+    <div class="topbar">
+      <div class="badge">Shorts</div>
+      <div style="flex:1"></div>
+      <div style="color:rgba(255,255,255,0.8)">6:05</div>
+    </div>
+
+    <div class="screen" id="screen">
+      <div id="title" class="title">Friction concept</div>
+
+      <div class="board" aria-hidden="false">
+        <svg id="svg" class="drawing" viewBox="0 0 720 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of masses and pulley">
+          <!-- table line -->
+          <rect x="40" y="220" width="520" height="6" fill="#e6e6e6" opacity="0.95" />
+
+          <!-- block M (10 kg) as path for stroke-draw -->
+          <path id="blockM" d="M180 140 h80 v70 h-80 z" class="path" stroke="#006b48" fill="#005b3f" stroke-width="3" style="stroke:#b0ffbd" />
+
+          <!-- text drawn instantly -->
+          <text id="textM" x="200" y="185" fill="#ffd24d" font-size="28">10 kg</text>
+
+          <!-- pulley circle (draw) -->
+          <circle id="pulley" cx="560" cy="250" r="18" stroke="#6de6a9" stroke-width="6" fill="none" opacity="0.95" />
+
+          <!-- rope top (path) and vertical -->
+          <path id="ropeTop" d="M260 175 L540 175" class="rope" stroke-linecap="round" />
+          <path id="ropeDown" d="M560 268 L560 390" class="rope" stroke-linecap="round" />
+
+          <!-- hanging block m -->
+          <path id="blockm" d="M520 390 h80 v70 h-80 z" class="path" stroke="#b0ffbd" fill="#003026" stroke-width="3" />
+
+          <text id="textm" x="545" y="435" fill="#9ff7b2" font-size="26">m</text>
+
+          <!-- friction label (fade-in) -->
+          <text id="fricLabel" x="190" y="240" class="hand-small" opacity="0" fill="#ffd24d">μ = 0.3</text>
+
+          <!-- chalk system note -->
+          <text id="systemText" x="120" y="320" class="hand-small" fill="#f7f7f7" opacity="0">System is about to move.</text>
+
+          <!-- final answer hidden -->
+          <g id="answerGroup" opacity="0">
+            <rect x="240" y="440" width="240" height="72" rx="12" ry="12" fill="#002a36" stroke="#0f9f6a" stroke-width="2" />
+            <text x="360" y="485" class="answer-text">m = 3 kg</text>
+          </g>
+
+          <!-- friction dashed tick -->
+          <line id="fricTick" x1="180" y1="215" x2="260" y2="215" stroke="#ffd24d" stroke-width="3" stroke-dasharray="6 4" opacity="0" />
+        </svg>
+      </div>
+
+      <div class="caption">
+        <div class="hand" style="font-size:14px">how much will be the value of small <span style="font-weight:800;color:var(--hint)">m</span>?</div>
+      </div>
+
+      <div class="note">Recreated — not the original source</div>
+    </div>
+  </div>
+
+<script>
+/* Advanced timing & drawing sequence — aims to closely match short's motion/timing */
+const timings = {
+  startDelay: 200,
+  blockDraw: 480,
+  ropeDraw: 420,
+  showFric: 320,
+  showSystem: 420,
+  answerDelay: 900
+};
+
+// elements
+const title = document.getElementById('title');
+const blockM = document.getElementById('blockM');
+const blockm = document.getElementById('blockm');
+const ropeTop = document.getElementById('ropeTop');
+const ropeDown = document.getElementById('ropeDown');
+const fricLabel = document.getElementById('fricLabel');
+const fricTick = document.getElementById('fricTick');
+const systemText = document.getElementById('systemText');
+const answerGroup = document.getElementById('answerGroup');
+const svg = document.getElementById('svg');
+
+/* helper to animate stroke drawing */
+function animateStroke(el, duration, delay=0, easing='linear') {
+  // compute length & set dasharray to length
+  let len = el.getTotalLength ? el.getTotalLength() : 1000;
+  el.style.transition = `stroke-dashoffset ${duration}ms ${easing} ${delay}ms`;
+  el.style.strokeDasharray = len;
+  el.style.strokeDashoffset = len;
+  // force layout
+  void el.getBoundingClientRect();
+  // set offset to 0 to draw
+  setTimeout(()=> { el.style.strokeDashoffset = 0; }, 10 + delay);
+}
+
+/* Step sequence */
+function runSequence() {
+  // Title in
+  title.classList.add('fade-in');
+
+  // Draw block (outline) with stroke-draw
+  animateStroke(blockM, timings.blockDraw, 180, 'cubic-bezier(.2,.9,.3,1)');
+  // Draw hanging block
+  animateStroke(blockm, timings.blockDraw, 320, 'cubic-bezier(.2,.9,.3,1)');
+
+  // Draw ropes slightly later to emulate real timing
+  setTimeout(()=> {
+    animateStroke(ropeTop, timings.ropeDraw, 0, 'ease-out');
+    animateStroke(ropeDown, timings.ropeDraw, 80, 'ease-out');
+  }, 450);
+
+  // small nudge animation on blocks to mimic "system about to move"
+  setTimeout(()=> {
+    blockM.animate([
+      { transform: 'translate(0px, 40px)' },
+      { transform: 'translate(10px, 40px)' },
+      { transform: 'translate(0px, 40px)' }
+    ], { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1)' });
+
+    blockm.animate([
+      { transform: 'translate(0px, 40px)' },
+      { transform: 'translate(0px, 20px)' },
+      { transform: 'translate(0px, 40px)' }
+    ], { duration: 700, easing: 'cubic-bezier(.3,.9,.2,1)' });
+  }, 900);
+
+  // show friction label + dashed tick
+  setTimeout(()=> {
+    fricLabel.style.opacity = 1;
+    fricLabel.classList.add('fade-in');
+    fricTick.style.opacity = 1;
+    fricTick.classList.add('fade-in');
+  }, 1400);
+
+  // system text
+  setTimeout(()=> {
+    systemText.style.opacity = 1;
+    systemText.classList.add('fade-in');
+  }, 1860);
+
+  // reveal answer
+  setTimeout(()=> {
+    answerGroup.style.opacity = 1;
+    answerGroup.classList.add('reveal');
+    // small pulse on hanging block
+    blockm.animate([
+      { transform: 'translate(0px,40px)' },
+      { transform: 'translate(0px,28px)' },
+      { transform: 'translate(0px,40px)' }
+    ], { duration: 600, easing: 'ease-out' });
+  }, 2700 + timings.answerDelay/3);
+}
+
+/* reset helper */
+function resetVisuals() {
+  // reset stroke offsets
+  [blockM, blockm, ropeTop, ropeDown].forEach(el => {
+    if(!el) return;
+    const len = el.getTotalLength ? el.getTotalLength() : 1000;
+    el.style.transition = '';
+    el.style.strokeDasharray = len;
+    el.style.strokeDashoffset = len;
+  });
+  // reset text + answer
+  fricLabel.style.opacity = 0;
+  fricTick.style.opacity = 0;
+  systemText.style.opacity = 0;
+  answerGroup.style.opacity = 0;
+  title.classList.remove('fade-in');
+}
+
+/* click to replay without reloading (smooth) */
+document.getElementById('screen').addEventListener('click', () => {
+  resetVisuals();
+  setTimeout(runSequence, 140);
+});
+
+/* Run automatically on load */
+window.addEventListener('load', () => {
+  setTimeout(runSequence, timings.startDelay);
+});
+</script>
+</body>
+</html>
